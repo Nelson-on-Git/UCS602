@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | College Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('student-search');
+            const subjectCards = document.querySelectorAll('.subject-card');
+            
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+
+                subjectCards.forEach(card => {
+                    let shouldShowCard = false;
+                    const subjectTitle = card.querySelector('h3').textContent.toLowerCase();
+                    const materials = card.querySelectorAll('.material-item');
+                    
+                    if (subjectTitle.includes(searchTerm)) {
+                        shouldShowCard = true;
+                    }
+
+                    materials.forEach(material => {
+                        const materialName = material.dataset.filename.toLowerCase();
+                        if (materialName.includes(searchTerm)) {
+                            material.style.display = 'flex';
+                            shouldShowCard = true;
+                        } else {
+                            material.style.display = 'none';
+                        }
+                    });
+
+                    card.style.display = shouldShowCard ? 'block' : 'none';
+                });
+            });
+
+            // Collapsible panels
+            const subjectHeaders = document.querySelectorAll('.subject-header');
+            subjectHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('.accordion-icon');
+                    content.classList.toggle('active');
+                    if (content.classList.contains('active')) {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        icon.textContent = '−';
+                    } else {
+                        content.style.maxHeight = '0';
+                        icon.textContent = '+';
+                    }
+                });
+            });
+        });
+    </script>
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <header class="header">
+            <h1 class="portal-title">Student Dashboard</h1>
+            <nav>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <div class="search-bar-container">
+                <input type="text" id="student-search" placeholder="Search materials by name or subject...">
+            </div>
+
+            <section class="subjects-grid">
+                {% for subject, materials in materials_by_subject.items() %}
+                    <div class="subject-card">
+                        <div class="subject-header">
+                            <span class="subject-icon">{{ subject_icons.get(subject, '📚') }}</span>
+                            <h3>{{ subject }}</h3>
+                            <span class="accordion-icon">+</span>
+                        </div>
+                        <div class="subject-content">
+                            {% if materials %}
+                                {% for material in materials %}
+                                    <div class="material-item" data-filename="{{ material.file_name }}">
+                                        <div class="material-info">
+                                            <p>{{ material.file_name }}</p>
+                                            <small>Uploaded by {{ material.uploaded_by }} on {{ material.timestamp }}</small>
+                                        </div>
+                                        <a href="{{ url_for('download_file', subject_name=subject, filename=material.file_name) }}" class="btn btn-download">Download</a>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="no-materials">No materials available for this subject yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>

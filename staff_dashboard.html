@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard | College Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('staff-search');
+            const fileList = document.getElementById('file-list');
+            
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = fileList.getElementsByTagName('tr');
+
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    const fileName = row.cells[0].textContent.toLowerCase();
+                    const subject = row.cells[1].textContent.toLowerCase();
+                    
+                    if (fileName.includes(searchTerm) || subject.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+        });
+    </script>
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <header class="header">
+            <h1 class="portal-title">Staff Dashboard</h1>
+            <nav>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <main class="main-content">
+            <section class="upload-section">
+                <h2>Upload Materials</h2>
+                <form action="{{ url_for('staff_dashboard') }}" method="post" enctype="multipart/form-data" class="upload-form">
+                    <div class="input-group">
+                        <label for="subject">Subject</label>
+                        <select id="subject" name="subject" required>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.id }}">{{ subject.subject_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="input-group file-input-group">
+                        <label for="file" class="file-label">Choose File</label>
+                        <input type="file" id="file" name="file" required>
+                        <span id="file-name-display">No file chosen</span>
+                    </div>
+                    <button type="submit" class="btn btn-upload">Upload Material</button>
+                </form>
+            </section>
+
+            <hr class="separator">
+
+            <section class="uploaded-files-section">
+                <div class="search-bar-container">
+                    <h2 class="search-title">Uploaded Files</h2>
+                    <input type="text" id="staff-search" placeholder="Search by file name or subject...">
+                </div>
+                
+                <div class="table-container">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Subject</th>
+                                <th>Uploaded By</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="file-list">
+                            {% for material in materials %}
+                                <tr>
+                                    <td>{{ material.file_name }}</td>
+                                    <td>{{ material.subject_name }}</td>
+                                    <td>{{ material.uploaded_by }}</td>
+                                    <td>{{ material.timestamp }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        document.getElementById('file').addEventListener('change', function() {
+            const fileName = this.files[0] ? this.files[0].name : 'No file chosen';
+            document.getElementById('file-name-display').textContent = fileName;
+        });
+    </script>
+</body>
+</html>
